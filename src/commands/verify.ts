@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { extname } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { validateCatalog, type ValidationResult } from "../pipeline/validate.js";
 
 export interface VerifyOptions {
@@ -22,5 +24,9 @@ async function loadFromSourceOrUrl(source: string): Promise<unknown> {
     return response.json();
   }
   const text = await readFile(source, "utf-8");
+  const ext = extname(source).toLowerCase();
+  if (ext === ".yaml" || ext === ".yml") {
+    return parseYaml(text);
+  }
   return JSON.parse(text);
 }
