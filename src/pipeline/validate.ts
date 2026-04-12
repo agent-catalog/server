@@ -1,10 +1,6 @@
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import * as ajvFormats from "ajv-formats";
-import { readFile } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
+import { getSchema } from "@agent-catalog/schema";
 
 export interface ValidationResult {
   valid: boolean;
@@ -33,9 +29,7 @@ let cachedValidator: ValidateFunction | null = null;
 
 async function loadValidator(): Promise<ValidateFunction> {
   if (cachedValidator) return cachedValidator;
-  const schemaPath = resolve(__dirname, "../../../spec/schema/agent-catalog-v1.schema.json");
-  const schemaText = await readFile(schemaPath, "utf-8");
-  const schema = JSON.parse(schemaText);
+  const schema = getSchema();
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   // ajv-formats is CJS; use the default or module root depending on bundler
   const addFormats = ((ajvFormats as unknown as { default?: unknown }).default ?? ajvFormats) as (ajv: Ajv2020) => void;
